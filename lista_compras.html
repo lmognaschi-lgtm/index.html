@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Compras 🛒</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #fffdf8;
+    --ink: #1a1208;
+    --ink-muted: #6b5e4a;
+    --accent: #d4522a;
+    --accent-light: #f5e6de;
+    --green: #3a7d44;
+    --green-light: #dff0e3;
+    --border: #e0d8c8;
+    --shadow: 0 2px 16px rgba(26,18,8,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    background: var(--accent);
+    padding: 36px 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '🏕️';
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    font-size: 120px;
+    opacity: 0.12;
+    transform: rotate(15deg);
+  }
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 2.2rem;
+    color: #fff;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  header p {
+    color: rgba(255,255,255,0.8);
+    margin-top: 6px;
+    font-size: 0.9rem;
+    font-weight: 300;
+  }
+
+  /* ---- LOGIN ---- */
+  #login-screen {
+    padding: 32px 20px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  #login-screen h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+  .person-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .person-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .person-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212,82,42,0.15);
+  }
+  .person-btn .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    background: var(--accent-light);
+  }
+  .person-btn .name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .person-btn .count {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+
+  /* ---- MAIN APP ---- */
+  #app-screen { display: none; }
+
+  .app-header {
+    background: var(--surface);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(26,18,8,0.05);
+  }
+  .back-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.4rem;
+    padding: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .app-header-info { flex: 1; }
+  .app-header-info .user-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 99px;
+    height: 6px;
+    margin-top: 5px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  /* ---- ITEMS ---- */
+  .items-container {
+    padding: 20px 20px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Fraunces', serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin: 24px 0 10px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .item-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 4px rgba(26,18,8,0.04);
+    user-select: none;
+  }
+  .item-card:hover {
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .item-card.done {
+    background: var(--green-light);
+    border-color: #b8dfc0;
+    opacity: 0.85;
+  }
+  .item-card.done:hover { opacity: 1; }
+
+  .check-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    background: #fff;
+  }
+  .item-card.done .check-circle {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .check-circle svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s ease;
+  }
+  .item-card.done .check-circle svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .item-text {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--ink);
+    transition: all 0.2s ease;
+  }
+  .item-card.done .item-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  /* ---- CELEBRATION ---- */
+  .celebration {
+    text-align: center;
+    padding: 40px 24px;
+    display: none;
+  }
+  .celebration.show { display: block; }
+  .celebration .emoji { font-size: 4rem; }
+  .celebration h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    margin: 12px 0 6px;
+    color: var(--green);
+  }
+  .celebration p { color: var(--ink-muted); font-size: 0.9rem; }
+
+  /* ---- CONFETTI ---- */
+  .confetti-piece {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    animation: confetti-fall 1.8s ease-in forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ---- FLOATING BADGE ---- */
+  .float-badge {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    background: var(--green);
+    color: #fff;
+    border-radius: 99px;
+    padding: 12px 18px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: 0 4px 20px rgba(58,125,68,0.35);
+    display: none;
+    animation: pop-in 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 20;
+  }
+  @keyframes pop-in {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  @media (max-width: 400px) {
+    header h1 { font-size: 1.7rem; }
+    .person-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lista de compras 🛒</h1>
+  <p>Seleccioná tu nombre para ver tus pendientes</p>
+</header>
+
+<div id="login-screen">
+  <br>
+  <h2>¿Quién sos?</h2>
+  <div class="person-grid" id="person-grid"></div>
+</div>
+
+<div id="app-screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div class="app-header-info">
+      <div class="user-name" id="user-title"></div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-label" id="progress-label"></div>
+    </div>
+  </div>
+  <div class="items-container" id="items-container"></div>
+</div>
+
+<div class="float-badge" id="float-badge">✅ ¡Todo listo!</div>
+
+<script>
+const DATA = {
+  "Juli": {
+    emoji: "🍗",
+    color: "#f5a623",
+    items: [
+      "3 pollos","4 docenas tapas de empanadas","4 cajas de ravioles o paquetes de fideos frescos",
+      "2 latas de tomate perita","2 latas choclo amarillo","1 lata choclo cremoso",
+      "2 sobres salsa pizza","2 kilos de harina para pizza pureza","1 kilo y medio de cremoso",
+      "1 kilo de cebolla","1 cabeza de ajo","4 morrones rojos","2 morrones verdes",
+      "2 kilos de papa","1 lechuga","1 kilo de tomate","5 limones","3 paltas",
+      "maní picada","papitas picada","palitos picada","queso rallado para pastas",
+      "1 botella grande de aceite","sal común","sal parrillera"
+    ]
+  },
+  "Cali": {
+    emoji: "🥩",
+    color: "#c0392b",
+    items: ["salame picada","queso picada","costillar"]
+  },
+  "Mela": {
+    emoji: "🍷",
+    color: "#8e44ad",
+    items: [
+      "6 vinos","6 packs cerveza","1 cynar","1 carpano",
+      "2 gaseosas pomelo","2 tónicas","2 cocas 2 lts","2 bidones de agua",
+      "manta","espirales","off"
+    ]
+  },
+  "Clari": {
+    emoji: "🍳",
+    color: "#2980b9",
+    items: [
+      "2 bidones agua","2 budines","olla","sartén",
+      "cuchillo","juego cubiertos plato vaso","sábana 1 plaza","sábana 2 plazas"
+    ]
+  },
+  "Gise": {
+    emoji: "☕",
+    color: "#16a085",
+    items: [
+      "sábana 2 plazas","café","leche","yerba","pan lactal",
+      "masitas varias","queso untable","frutas varias","huevos","jamón",
+      "queso untable","cositas sorpresa","conservadora"
+    ]
+  },
+  "Anto": {
+    emoji: "🧹",
+    color: "#e67e22",
+    items: [
+      "sábana 1 plaza","almohada","detergente","trapo de piso",
+      "papel higiénico","rollo cocina","esponjita","limpia piso",
+      "lavandina","lisoform spray","trapo amarillo cocina"
+    ]
+  },
+  "Lara": {
+    emoji: "🍞",
+    color: "#27ae60",
+    items: ["sábana 2 plazas","manta","juego cubiertos plato vaso","focaccia","pan"]
+  },
+  "Pablito": {
+    emoji: "❄️",
+    color: "#2c3e50",
+    items: ["conservadora"]
+  }
+};
+
+// Storage key per user
+function storageKey(user) { return `checklist_v1_${user}`; }
+
+function loadState(user) {
+  try {
+    const raw = localStorage.getItem(storageKey(user));
+    return raw ? JSON.parse(raw) : {};
+  } catch(e) { return {}; }
+}
+
+function saveState(user, state) {
+  try { localStorage.setItem(storageKey(user), JSON.stringify(state)); } catch(e) {}
+}
+
+// Build person grid
+function buildLoginScreen() {
+  const grid = document.getElementById('person-grid');
+  grid.innerHTML = '';
+  Object.entries(DATA).forEach(([name, info]) => {
+    const state = loadState(name);
+    const total = info.items.length;
+    const done = info.items.filter((_, i) => state[i]).length;
+    const btn = document.createElement('button');
+    btn.className = 'person-btn';
+    btn.innerHTML = `
+      <div class="avatar">${info.emoji}</div>
+      <div class="name">${name}</div>
+      <div class="count">${done}/${total} ${done === total ? '✅' : 'pendientes'}</div>
+    `;
+    btn.onclick = () => openUser(name);
+    grid.appendChild(btn);
+  });
+}
+
+let currentUser = null;
+
+function openUser(name) {
+  currentUser = name;
+  const info = DATA[name];
+  const state = loadState(name);
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('user-title').textContent = `${info.emoji} ${name}`;
+
+  renderItems(name, state);
+  updateProgress(name, state);
+}
+
+function renderItems(name, state) {
+  const info = DATA[name];
+  const container = document.getElementById('items-container');
+  container.innerHTML = '';
+
+  const pendingLabel = document.createElement('div');
+  pendingLabel.className = 'section-label';
+  pendingLabel.textContent = 'Pendientes';
+  container.appendChild(pendingLabel);
+
+  let anyPending = false;
+  let anyDone = false;
+  const doneCards = [];
+
+  info.items.forEach((item, i) => {
+    const isDone = !!state[i];
+    if (!isDone) anyPending = true;
+    else anyDone = true;
+
+    const card = document.createElement('div');
+    card.className = 'item-card' + (isDone ? ' done' : '');
+    card.innerHTML = `
+      <div class="check-circle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <polyline points="2,7 5.5,11 12,3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-text">${item}</div>
+    `;
+    card.onclick = () => toggleItem(name, i, card);
+
+    if (!isDone) {
+      container.appendChild(card);
+    } else {
+      doneCards.push(card);
+    }
+  });
+
+  if (!anyPending) {
+    const cel = document.createElement('div');
+    cel.className = 'celebration show';
+    cel.innerHTML = `<div class="emoji">🎉</div><h3>¡Todo listo!</h3><p>Completaste todas tus tareas</p>`;
+    container.appendChild(cel);
+  }
+
+  if (anyDone) {
+    const doneLabel = document.createElement('div');
+    doneLabel.className = 'section-label';
+    doneLabel.textContent = 'Completados';
+    container.appendChild(doneLabel);
+    doneCards.forEach(c => container.appendChild(c));
+  }
+}
+
+function toggleItem(name, index, card) {
+  const state = loadState(name);
+  const wasDone = !!state[index];
+  state[index] = !wasDone;
+  saveState(name, state);
+
+  card.classList.toggle('done', state[index]);
+
+  // Animate and re-render after short delay
+  setTimeout(() => {
+    renderItems(name, state);
+    updateProgress(name, state);
+    buildLoginScreen(); // refresh counts on login screen
+  }, 280);
+
+  if (state[index]) {
+    const info = DATA[name];
+    const total = info.items.length;
+    const done = info.items.filter((_, i) => state[i]).length;
+    if (done === total) {
+      triggerConfetti();
+      showBadge();
+    }
+  }
+}
+
+function updateProgress(name, state) {
+  const info = DATA[name];
+  const total = info.items.length;
+  const done = info.items.filter((_, i) => state[i]).length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${done} de ${total} completados`;
+}
+
+function goBack() {
+  currentUser = null;
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'block';
+  buildLoginScreen();
+}
+
+function triggerConfetti() {
+  const colors = ['#d4522a','#f5a623','#3a7d44','#2980b9','#8e44ad','#f1c40f'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-10px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.animationDuration = (1.2 + Math.random() * 1) + 's';
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }, i * 20);
+  }
+}
+
+function showBadge() {
+  const badge = document.getElementById('float-badge');
+  badge.style.display = 'block';
+  setTimeout(() => { badge.style.display = 'none'; }, 3500);
+}
+
+// Init
+buildLoginScreen();
+</script>
+</body>
+</html>
